@@ -15,3 +15,5 @@ These are separate exploratory stages, not evidence of a deployed UAV system. Ca
 Run `python3 notebook_audit.py` in the repository root. It reports code-cell counts, saved output counts, saved error types and Kaggle-specific path usage without executing notebooks or downloading datasets. `python3 -m unittest discover -s tests -v` runs the offline regression tests.
 
 Saved execution counts and outputs are historical metadata, not proof that a new run succeeds. Use Kaggle to attach the original datasets and execute cells in order. Outputs written to /kaggle/working (CSV/JSON files, plots, model weights) must be exported separately if not tracked here. The source notebooks and historical outputs remain unchanged.
+
+The audit also prints a SHA-256 fingerprint of each notebook and identifies saved outputs without execution counts. Compare hashes to establish exactly which notebook version was shared. Missing counts are reported as metadata warnings, not proof of fabricated or invalid results.
