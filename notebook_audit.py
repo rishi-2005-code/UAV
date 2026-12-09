@@ -4,9 +4,16 @@ import json
 import hashlib
 from pathlib import Path
 
-def inspect(path):
+MAX_NOTEBOOK_BYTES=64*1024*1024
+
+def inspect(path, max_bytes=MAX_NOTEBOOK_BYTES):
     path=Path(path)
-    raw=path.read_bytes()
+    if type(max_bytes) is not int or max_bytes<=0:
+        raise ValueError("Invalid notebook size limit")
+    with path.open("rb") as stream:
+        raw=stream.read(max_bytes+1)
+    if len(raw)>max_bytes:
+        raise ValueError("Notebook exceeds audit size limit")
     doc=json.loads(raw.decode("utf-8-sig"))
     if not isinstance(doc,dict) or doc.get("nbformat")!=4 or not isinstance(doc.get("cells"),list):
         raise ValueError("Expected a version 4 notebook")
@@ -57,9 +64,14 @@ def main():
     paths=args.paths or sorted(Path(".").glob("*.ipynb"))
     if not paths:
         parser.error("No notebooks found")
-    reports=[inspect(path) for path in paths]
+    reports=[]
+    for path in paths:
+        try:
+            reports.append(inspect(path))
+        except (OSError,ValueError,RecursionError) as exc:
+            reports.append({"notebook":path.name,"audit_error":str(exc)})
     print(json.dumps(reports,indent=2))
-    return int(any(r["saved_errors"] for r in reports))
+    return int(any(r.get("audit_error") or r.get("saved_errors") for r in reports))
 
 if __name__=="__main__":
     raise SystemExit(main())
