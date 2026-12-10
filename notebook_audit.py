@@ -17,6 +17,7 @@ def inspect(path, max_bytes=MAX_NOTEBOOK_BYTES):
     doc=json.loads(raw.decode("utf-8-sig"))
     if not isinstance(doc,dict) or doc.get("nbformat")!=4 or not isinstance(doc.get("cells"),list):
         raise ValueError("Expected a version 4 notebook")
+    code_sources=[]
     code_cells=0
     saved_output_cells=0
     executed_cells=0
@@ -35,6 +36,7 @@ def inspect(path, max_bytes=MAX_NOTEBOOK_BYTES):
         outputs=cell.get("outputs",[])
         if not isinstance(source,str) or not isinstance(outputs,list):
             raise ValueError("Invalid code cell at position "+str(index))
+        code_sources.append(source.replace("\r\n","\n"))
         count=cell.get("execution_count")
         if count is not None:
             if type(count) is not int or count<0:
@@ -52,7 +54,9 @@ def inspect(path, max_bytes=MAX_NOTEBOOK_BYTES):
         for location in ("/kaggle/input","/kaggle/working"):
             if location in source:
                 external_paths.add(location)
+    code_bytes=json.dumps(code_sources,ensure_ascii=False,separators=(",",":")).encode("utf-8")
     return {"notebook":path.name,"sha256":hashlib.sha256(raw).hexdigest(),
+            "code_sha256":hashlib.sha256(code_bytes).hexdigest(),
             "outputs_without_execution_count":inconsistent,"code_cells":code_cells,
             "executed_cells":executed_cells,"saved_output_cells":saved_output_cells,
             "saved_errors":errors,"external_paths":sorted(external_paths)}

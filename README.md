@@ -17,3 +17,5 @@ Run `python3 notebook_audit.py` in the repository root. It reports code-cell cou
 Saved execution counts and outputs are historical metadata, not proof that a new run succeeds. Use Kaggle to attach the original datasets and execute cells in order. Outputs written to /kaggle/working (CSV/JSON files, plots, model weights) must be exported separately if not tracked here. The source notebooks and historical outputs remain unchanged.
 
 The audit also prints a SHA-256 fingerprint of each notebook and identifies saved outputs without execution counts. Compare hashes to establish exactly which notebook version was shared. Missing counts are reported as metadata warnings, not proof of fabricated or invalid results.
+
+The `code_sha256` field fingerprints the ordered code-cell sources independently of saved outputs, execution counts and markdown. It complements the exact-file SHA-256; it is not a reproducibility guarantee for external dependencies or datasets.
